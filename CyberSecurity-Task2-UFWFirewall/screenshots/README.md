@@ -2,225 +2,303 @@
 
 ## Objective
 
-The objective of this task is to configure and test a host-based firewall using UFW (Uncomplicated Firewall) in an authorized lab environment.
+The objective of this task was to configure and test a host-based firewall using UFW (Uncomplicated Firewall) within an authorized virtual lab environment.
 
-The project will focus on creating firewall rules, verifying that the rules are active, testing their effect on network traffic, and documenting how firewall configuration can reduce unnecessary network exposure.
+The project focused on defining firewall rules, controlling access to selected TCP ports, verifying the active firewall configuration, and testing the effect of the firewall from a separate Kali Linux system.
 
 ## Lab Environment
 
 | Component | Details |
 |---|---|
-| Firewall Machine | [To be completed after lab setup] |
-| Testing Machine | [To be completed after lab setup] |
-| Virtualization Platform | VirtualBox |
-| Network Configuration | [To be completed after lab setup] |
-| Firewall Machine IP | [To be completed after lab setup] |
-| Testing Machine IP | [To be completed after lab setup] |
+| Firewall Machine | Ubuntu Server 26.04.1 LTS |
+| Testing Machine | Kali Linux 2025.3 |
+| Virtualization Platform | Oracle VirtualBox |
+| Lab Network | OIBSIP-Lab |
+| Network Type | VirtualBox Internal Network |
+| Ubuntu Interface | enp0s8 |
+| Ubuntu IP Address | 192.168.56.20/24 |
+| Kali Interface | eth1 |
+| Kali IP Address | 192.168.56.10/24 |
+
+The same isolated virtual lab established during Task 1 was used for this task.
 
 ## Scope and Authorization
 
-All firewall configuration and network testing performed for this project will be limited to systems within my authorized lab environment.
+All firewall configuration and network testing was performed within my own local virtual lab.
 
-**System being configured:** [To be completed after lab setup]
+The Ubuntu Server virtual machine was the system being protected by UFW, while the Kali Linux virtual machine was used to test network accessibility from another host.
 
-**Testing Environment:** Local virtual lab
+**Firewall System:** Ubuntu-OIBSIP-Target (`192.168.56.20`)
 
-**Testing Date:** [To be completed after lab]
+**Authorized Testing System:** Kali Linux (`192.168.56.10`)
+
+**Testing Environment:** Local VirtualBox lab
 
 ## Tool Used
 
 ### UFW
 
-UFW (Uncomplicated Firewall) is a firewall management tool for Linux systems. In this project, UFW will be used to define and manage host-based firewall rules within the lab environment.
+UFW (Uncomplicated Firewall) was used to configure host-based firewall rules on the Ubuntu target.
 
-## Methodology
-
-The firewall configuration process will include:
-
-1. Confirming the initial firewall state.
-2. Reviewing the network services relevant to the lab.
-3. Configuring the required UFW rules.
-4. Allowing SSH traffic as required by the task.
-5. Denying HTTP traffic as required by the task.
-6. Adding at least two additional firewall rules.
-7. Verifying the active firewall configuration.
-8. Testing allowed and blocked network traffic.
-9. Comparing network accessibility before and after the firewall configuration.
-10. Creating a reusable UFW configuration script.
+The configuration was designed to preserve authorized SSH access while restricting selected network ports.
 
 ## Initial Firewall State
 
-The firewall state before configuration will be documented here.
-
-```text
-[To be completed after lab]
-```
-
-## UFW Rules
-
-Only rules actually configured during the lab will be documented in this section.
-
-| Rule | Action | Purpose | Result |
-|---|---|---|---|
-| SSH | Allow | Permit authorized SSH connectivity | [TBD] |
-| HTTP | Deny | Block HTTP traffic as required by the task | [TBD] |
-| Additional Rule 1 | [TBD] | [To be determined from the lab] | [TBD] |
-| Additional Rule 2 | [TBD] | [To be determined from the lab] | [TBD] |
-
-## Commands Used
-
-Commands will be added as they are actually executed during the lab.
-
-### Firewall Status
+Before configuring the firewall, I checked the UFW status using:
 
 ```bash
-[Command will be documented during the lab]
+sudo ufw status verbose
 ```
 
-**Purpose:**  
-[To be completed during lab]
+The initial result was:
+
+```text
+Status: inactive
+```
+
+This established the pre-firewall baseline before the rules were activated.
+
+## Firewall Configuration
+
+The firewall policy implemented during this task consisted of the following rules:
+
+| Port | Protocol/Service | Action | Purpose |
+|---|---|---|---|
+| 22 | SSH | Allow from `192.168.56.10` | Preserve SSH access from the authorized Kali system |
+| 80 | HTTP | Deny | Block inbound HTTP traffic |
+| 23 | Telnet | Deny | Prevent inbound Telnet access |
+| 21 | FTP | Deny | Prevent inbound FTP control connections |
 
 ### SSH Rule
 
+Rather than allowing SSH from any source, SSH access was restricted to the Kali lab system:
+
 ```bash
-[Command will be documented during the lab]
+sudo ufw allow from 192.168.56.10 to any port 22 proto tcp
 ```
 
-**Purpose:**  
-[To be completed during lab]
+This allowed the authorized Kali machine to continue administering the Ubuntu target while reducing unnecessary SSH exposure within the lab.
 
 ### HTTP Rule
 
 ```bash
-[Command will be documented during the lab]
+sudo ufw deny 80/tcp
 ```
 
-**Purpose:**  
-[To be completed during lab]
-
-### Additional Rules
+### Telnet Rule
 
 ```bash
-[Commands will be documented during the lab]
+sudo ufw deny 23/tcp
 ```
 
-**Purpose:**  
-[To be completed during lab]
+### FTP Rule
+
+```bash
+sudo ufw deny 21/tcp
+```
+
+## Default Firewall Policies
+
+The configuration uses the following default policies:
+
+```bash
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+```
+
+This policy blocks unsolicited incoming connections unless they are explicitly permitted while allowing normal outbound connections from the target.
+
+## Firewall Activation
+
+After preparing the rules, UFW was enabled using:
+
+```bash
+sudo ufw enable
+```
+
+The active firewall configuration was then reviewed using:
+
+```bash
+sudo ufw status verbose
+```
+
+and:
+
+```bash
+sudo ufw status numbered
+```
+
+The resulting configuration showed UFW as active and included the SSH, HTTP, Telnet, and FTP rules.
 
 ## Testing and Verification
 
-After configuring UFW, the active rules and their effect on network connectivity will be tested and documented.
+The firewall was tested externally from the Kali Linux machine rather than relying only on the UFW configuration displayed on Ubuntu.
 
-### Firewall Rule Verification
+### Authorized SSH Test
 
-**Method:**  
-[To be completed during lab]
+After UFW was enabled, I tested SSH access from the authorized Kali system.
 
-**Observed Result:**  
-[To be completed after lab]
+The connection remained successful.
 
-### Allowed Traffic Test
+This demonstrated that activating the firewall did not prevent the authorized host at `192.168.56.10` from accessing the SSH service on TCP port 22.
 
-**Test:**  
-[To be completed during lab]
+### Selected Port Test
 
-**Observed Result:**  
-[To be completed after lab]
+From Kali, I scanned the four ports covered by the firewall policy:
 
-### Blocked Traffic Test
+```bash
+nmap -p 21,22,23,80 192.168.56.20
+```
 
-**Test:**  
-[To be completed during lab]
+The observed result was:
 
-**Observed Result:**  
-[To be completed after lab]
+```text
+PORT   STATE     SERVICE
+21/tcp filtered  ftp
+22/tcp open      ssh
+23/tcp filtered  telnet
+80/tcp filtered  http
+```
+
+The complete output is stored in:
+
+```text
+ufw_port_test.txt
+```
 
 ## Before-and-After Observations
 
-This section will compare the network exposure observed before and after the firewall configuration.
+| Port | Before UFW | After UFW | Observation |
+|---|---|---|---|
+| 22/tcp | Open | Open | Authorized SSH remained accessible from Kali |
+| 21/tcp | Closed | Filtered | Firewall filtering was observed |
+| 23/tcp | Closed | Filtered | Firewall filtering was observed |
+| 80/tcp | Closed | Filtered | Firewall filtering was observed |
 
-| Observation | Before UFW Configuration | After UFW Configuration |
-|---|---|---|
-| SSH connectivity | [TBD] | [TBD] |
-| HTTP connectivity | [TBD] | [TBD] |
-| Additional Rule 1 | [TBD] | [TBD] |
-| Additional Rule 2 | [TBD] | [TBD] |
+The denied ports were not running active services before UFW was enabled. Therefore, I did not interpret the results as UFW shutting down active FTP, Telnet, or HTTP services.
 
-Only behavior actually observed during testing will be recorded.
+Instead, the external Nmap test demonstrated that the observed state of ports 21, 23, and 80 changed from closed to filtered after the firewall policy was activated, while the authorized SSH service remained reachable.
 
 ## Automation Script
 
-A reusable shell script named:
+A reusable Bash script was created as:
 
 ```text
 ufw_configuration.sh
 ```
 
-will be created after the firewall rules have been tested and verified.
+The script reproduces the firewall configuration by:
 
-The script will contain the UFW configuration commands used during the lab so that the required firewall configuration can be reproduced.
+1. Resetting the existing UFW configuration.
+2. Setting the default incoming policy to deny.
+3. Setting the default outgoing policy to allow.
+4. Allowing SSH from `192.168.56.10`.
+5. Denying HTTP on TCP port 80.
+6. Denying Telnet on TCP port 23.
+7. Denying FTP on TCP port 21.
+8. Enabling UFW.
+9. Displaying the resulting firewall status.
 
-**Script status:**  
-[To be completed after lab]
+The script was made executable using:
+
+```bash
+chmod +x ufw_configuration.sh
+```
+
+Its Bash syntax was checked using:
+
+```bash
+bash -n ufw_configuration.sh
+```
+
+The syntax check completed without reporting an error.
+
+The script was not unnecessarily executed against the already working firewall configuration after validation because it begins by resetting the current UFW rules.
 
 ## Security Observations
 
-### Observation 1
+### Observation 1 - Restricting SSH by Source
 
-**Finding:**  
-[To be completed after lab]
+Task 1 established that SSH was remotely accessible on TCP port 22.
 
-**Security significance:**  
-[To be completed after lab]
+For this task, SSH access was restricted to the authorized Kali lab address, `192.168.56.10`, rather than allowing connections from any source.
 
-**Recommendation:**  
-[To be completed after lab]
+This demonstrates how a firewall can reduce network exposure while preserving required administrative access.
 
-Additional observations will be added only when supported by the actual lab results.
+### Observation 2 - Filtered Ports
+
+After UFW was enabled, Nmap reported TCP ports 21, 23, and 80 as `filtered`.
+
+Before the firewall was enabled, these ports were observed as closed because no corresponding service was listening.
+
+The change in externally observed state provided evidence that the firewall was affecting probes to those ports.
+
+### Observation 3 - Firewall Configuration Requires Validation
+
+The firewall rules displayed on Ubuntu showed the intended policy, but the Kali system was used to test the policy from another host.
+
+This provided external verification that SSH remained accessible while the denied ports were filtered.
 
 ## Screenshots
 
-Screenshots captured during the lab will be stored in the `screenshots/` directory.
+The following screenshots are included in the `screenshots/` directory:
 
-Planned evidence includes:
+```text
+screenshots/
+├── firewall-status-before.png
+├── firewall-rules-added.png
+├── firewall-rules.png
+└── blocked-traffic-test.png
+```
 
-- Initial firewall status
-- Configured UFW rules
-- Active firewall status
-- Allowed traffic test
-- Blocked traffic test
-- Relevant before-and-after observations
+### Initial Firewall State
 
-Actual screenshots will be added after the configuration and tests are performed.
+`firewall-status-before.png` documents the initial inactive UFW state.
+
+### Added Rules
+
+`firewall-rules-added.png` documents the rules prepared for SSH, HTTP, Telnet, and FTP.
+
+### Active Firewall Configuration
+
+`firewall-rules.png` documents the active UFW configuration, default policies, and numbered firewall rules.
+
+### External Port Test
+
+`blocked-traffic-test.png` documents the Nmap test from Kali showing SSH as open and FTP, Telnet, and HTTP as filtered.
 
 ## Ethical Considerations
 
-Firewall configuration can affect network accessibility and system availability. All configuration changes and connectivity tests documented in this project will therefore be performed only within my authorized lab environment.
+All firewall configuration and network testing documented in this project was performed within my own controlled virtual lab.
 
-The project is intended for educational and defensive cybersecurity purposes.
+The firewall was configured on a system I created specifically for cybersecurity learning and testing, and all network verification was performed from another authorized virtual machine in the same lab.
+
+No external or unauthorized systems were tested.
 
 ## Key Takeaways
 
-[To be completed after the lab]
+This task helped me understand the relationship between an installed network service, firewall policy, and what another system can actually observe over the network.
 
-This section will summarize what I learned about host-based firewall configuration, network access control, rule verification, and testing the effectiveness of firewall policies.
+Task 1 established the baseline by showing SSH exposed on TCP port 22. In this task, I configured UFW to preserve required SSH access specifically from the authorized Kali machine while denying selected inbound traffic.
+
+The before-and-after Nmap observations also reinforced the difference between `closed` and `filtered` ports. Before UFW was active, ports without listening services were reported as closed. After UFW was activated, the denied ports were reported as filtered.
+
+I also learned the importance of testing firewall behavior from another host rather than relying only on the local firewall configuration.
 
 ## Evidence Files
-
-The project is expected to contain the following evidence as the task is completed:
 
 ```text
 CyberSecurity-Task2-UFWFirewall/
 ├── README.md
 ├── ufw_configuration.sh
+├── ufw_port_test.txt
 └── screenshots/
-    ├── firewall-status.png
+    ├── firewall-status-before.png
+    ├── firewall-rules-added.png
     ├── firewall-rules.png
-    └── traffic-test.png
+    └── blocked-traffic-test.png
 ```
-
-The screenshot filenames may be adjusted to accurately describe the evidence generated during the lab.
 
 ## Status
 
-**Planned - Lab work not yet completed.**
+**Completed**
