@@ -6,111 +6,297 @@ This repository documents my hands-on cybersecurity work completed as part of th
 
 **Security Analyst**
 
-## Projects
+## Completed Projects
 
 | Task | Project | Focus | Status |
 |---|---|---|---|
-| Task 1 | Basic Network Scanning with Nmap | Network reconnaissance and service discovery | Planned |
-| Task 2 | Basic Firewall Configuration with UFW | Host-based firewall configuration and testing | Planned |
-| Task 8 | Network Traffic Analysis with Wireshark | Packet capture and network traffic analysis | Planned |
-| Task 10 | Full Network Security Assessment | End-to-end security assessment and reporting | Planned |
+| Task 1 | Basic Network Scanning with Nmap | Network reconnaissance, service discovery, and SSH validation | Completed |
+| Task 2 | Basic Firewall Configuration with UFW | Host-based firewall configuration, testing, and automation | Completed |
+| Task 8 | Capture Network Traffic with Wireshark | HTTP, DNS, TCP, plaintext traffic, and handshake analysis | Completed |
+| Task 10 | Full Network Security Assessment | Reconnaissance, traffic analysis, web assessment, findings, and remediation | Completed |
+
+## Project Navigation
+
+### Task 1 - Basic Network Scanning with Nmap
+
+**Folder:** `CyberSecurity-Task1-NmapScanning/`
+
+Task 1 used Nmap within an authorized VirtualBox lab to identify accessible ports and services, perform service and version detection, attempt operating-system fingerprinting, and validate the discovered SSH service.
+
+**Key tools and technologies:**
+
+- Nmap
+- Kali Linux
+- Ubuntu Server
+- OpenSSH
+- Oracle VirtualBox
+
+---
+
+### Task 2 - Basic Firewall Configuration with UFW
+
+**Folder:** `CyberSecurity-Task2-UFWFirewall/`
+
+Task 2 focused on configuring and testing a host-based firewall on Ubuntu Server. SSH access was restricted to the authorized Kali workstation, selected inbound ports were denied, and the resulting network behavior was verified externally using Nmap.
+
+A reusable Bash script was also created to reproduce the firewall configuration.
+
+**Key tools and technologies:**
+
+- UFW
+- Nmap
+- Bash
+- Kali Linux
+- Ubuntu Server
+
+---
+
+### Task 8 - Capture Network Traffic with Wireshark
+
+**Folder:** `CyberSecurity-Task8-WiresharkTrafficAnalysis/`
+
+Task 8 focused on capturing and analyzing authorized network traffic using Wireshark.
+
+The project examined HTTP, DNS, and TCP communication, documented a complete TCP three-way handshake, and demonstrated how deliberately generated plaintext HTTP content can be observed in a packet capture.
+
+**Key tools and technologies:**
+
+- Wireshark
+- TCP/IP
+- HTTP
+- DNS
+- Kali Linux
+- Ubuntu Server
+
+---
+
+### Task 10 - Full Network Security Assessment
+
+**Folder:** `CyberSecurity-Task10-NetworkSecurityAssessment/`
+
+Task 10 brought the previous skills together in a structured network security assessment of the authorized Ubuntu lab target.
+
+The assessment included:
+
+- Scope definition and authorization
+- Nmap reconnaissance
+- Service and version detection
+- Operating-system fingerprinting
+- Wireshark traffic analysis
+- HTTP, DNS, and ARP analysis
+- Nikto web assessment
+- A findings register
+- Risk assessment
+- A remediation roadmap
+- An executive summary
+- A detailed technical assessment report
+
+**Detailed report:** `CyberSecurity-Task10-NetworkSecurityAssessment/network_security_assessment.md`
+
+**Key tools and technologies:**
+
+- Nmap
+- Wireshark
+- Nikto
+- UFW
+- Kali Linux
+- Ubuntu Server
+- Oracle VirtualBox
+
+## Lab Environment
+
+The projects were completed in a controlled Oracle VirtualBox lab environment.
+
+```text
+Kali Linux 2025.3
+192.168.56.10
+Security Assessment Workstation
+          │
+          │
+          │  OIBSIP-Lab
+          │  VirtualBox Internal Network
+          │
+          ▼
+Ubuntu Server 26.04.1 LTS
+192.168.56.20
+Authorized Assessment Target
+```
+
+The environment used:
+
+- A Kali Linux security assessment workstation
+- An Ubuntu Server target
+- An isolated VirtualBox internal network named `OIBSIP-Lab`
+- Separate NAT connectivity where internet access or normal DNS resolution was required
+- UFW host-based firewall controls on the Ubuntu target
+- OpenSSH for authorized remote administration
 
 ## Tools and Technologies
 
-The internship projects will make use of the following tools and technologies as applicable:
+The internship projects provided hands-on experience with:
 
 - Nmap
 - UFW
 - Wireshark
 - Nikto
+- Bash
+- OpenSSH
 - Kali Linux
-- Ubuntu Linux
-- VirtualBox
+- Ubuntu Server
+- Oracle VirtualBox
 - Git
 - GitHub
+
+## Skills Demonstrated
+
+The completed projects demonstrate practical experience in:
+
+- Network reconnaissance
+- Port scanning
+- Service discovery
+- Service and version detection
+- Operating-system fingerprinting
+- Secure remote administration
+- Host-based firewall configuration
+- Firewall rule verification
+- Bash scripting
+- Packet capture
+- Network protocol analysis
+- HTTP traffic analysis
+- DNS traffic analysis
+- ARP analysis
+- TCP traffic analysis
+- TCP three-way-handshake analysis
+- Web security assessment
+- Security finding validation
+- Risk classification
+- Security assessment scoping
+- Technical reporting
+- Remediation planning
+- Git and GitHub documentation
 
 ## Repository Structure
 
 ```text
 OIBSIP/
+├── README.md
+│
 ├── CyberSecurity-Task1-NmapScanning/
 │   ├── README.md
+│   ├── nmap_scan_results.txt
+│   ├── service_version_scan.txt
+│   ├── os_detection_scan.txt
 │   └── screenshots/
 │
 ├── CyberSecurity-Task2-UFWFirewall/
 │   ├── README.md
+│   ├── ufw_configuration.sh
+│   ├── ufw_port_test.txt
 │   └── screenshots/
 │
 ├── CyberSecurity-Task8-WiresharkTrafficAnalysis/
 │   ├── README.md
+│   ├── wireshark_capture.pcap
+│   ├── wireshark_capture.pcapng
+│   ├── dns_capture.pcapng
 │   └── screenshots/
 │
 └── CyberSecurity-Task10-NetworkSecurityAssessment/
     ├── README.md
+    ├── network_security_assessment.md
+    ├── nmap_results.txt
+    ├── nikto_results.txt
+    ├── wireshark_capture.pcap
+    ├── task10_dns_capture.pcapng
     └── screenshots/
 ```
 
-Additional evidence files, scripts, packet captures, scan results, and assessment reports will be added as the lab work is completed.
+## Project Highlights
 
-## Task Overview
+### Network Reconnaissance
 
-### Task 1 - Basic Network Scanning with Nmap
+The Nmap projects demonstrated the difference between basic port discovery, service and version detection, and operating-system fingerprinting.
 
-This project focuses on using Nmap in an authorized lab environment to perform network reconnaissance, identify open ports and services, and examine the security implications of the observed network exposure.
+The work also reinforced the importance of accurately reporting tool limitations instead of presenting uncertain results as confirmed findings.
 
-**Status:** Planned
+### Firewall Configuration
 
-### Task 2 - Basic Firewall Configuration with UFW
+The UFW project demonstrated how host-based firewall controls can reduce network exposure while preserving legitimate administrative access.
 
-This project focuses on configuring and testing a host-based firewall using UFW. The work will include defining firewall rules, verifying their behavior, and documenting the effect of the configuration on network accessibility.
+Firewall behavior was verified from a separate system rather than relying only on the local firewall configuration.
 
-**Status:** Planned
+### Packet Analysis
 
-### Task 8 - Network Traffic Analysis with Wireshark
+The Wireshark project demonstrated how network communication appears at the packet level.
 
-This project focuses on capturing and analyzing network traffic with Wireshark. The analysis will examine protocols and packet-level communication, including HTTP, DNS, TCP, and the TCP three-way handshake.
+The analysis included:
 
-**Status:** Planned
+- HTTP requests and responses
+- DNS queries and responses
+- TCP communication
+- TCP connection establishment
+- A complete SYN → SYN-ACK → ACK handshake
+- Deliberately generated plaintext HTTP content
 
-### Task 10 - Full Network Security Assessment
+### Security Assessment
 
-This project brings together multiple security analysis techniques to conduct a structured assessment of an authorized lab environment. The assessment will include network reconnaissance, traffic analysis, vulnerability assessment where applicable, documentation of validated findings, and remediation recommendations.
+The final network security assessment combined reconnaissance, traffic analysis, web assessment, finding validation, risk classification, and remediation planning.
 
-**Status:** Planned
+The assessment also reinforced an important security-analysis principle:
 
-## Documentation Approach
+> Automated security-tool output should be evaluated in context before being treated as a confirmed vulnerability.
 
-Each project directory will contain its own `README.md` documenting the work completed for that task.
+## Assessment Approach
 
-Where applicable, project documentation will include:
+The work in this repository follows several principles:
 
-- Objective and scope
-- Lab environment
-- Tools used
-- Methodology
-- Commands and configuration
-- Observed results
-- Security analysis
-- Screenshots and supporting evidence
-- Key takeaways
-
-Results and findings will be documented from actual lab work rather than generated in advance.
+1. Define authorization and scope before testing.
+2. Perform security testing only against systems and networks under my control.
+3. Preserve actual outputs, packet captures, scripts, and screenshots as supporting evidence.
+4. Distinguish tool observations from validated security findings.
+5. Document uncertainty and testing limitations.
+6. Avoid claiming vulnerabilities without supporting evidence.
+7. Connect technical findings to practical remediation recommendations.
+8. Return temporary lab configurations to their intended baseline after testing.
 
 ## Ethical Use
 
-All security testing documented in this repository is performed only within authorized lab environments and against systems that I own or have explicit permission to test.
+All scanning, packet capture, firewall testing, remote access, and vulnerability assessment documented in this repository was performed only within systems and networks that I owned and controlled.
 
-The techniques, tools, and observations documented here are intended for educational and defensive cybersecurity purposes.
+The techniques and tools documented here were used for educational and defensive cybersecurity purposes.
 
-No scanning, traffic capture, vulnerability testing, or other security assessment activity documented in this repository is intended to target systems without authorization.
+No external, public, production, or unauthorized systems were intentionally scanned, captured, or assessed.
 
-## Progress
+## Completion Status
 
-This repository will be updated progressively as each internship task is completed and documented.
+| Task | Technical Work | Documentation | GitHub |
+|---|---|---|---|
+| Task 1 - Nmap Network Scanning | Completed | Completed | Pushed |
+| Task 2 - UFW Firewall Configuration | Completed | Completed | Pushed |
+| Task 8 - Wireshark Traffic Analysis | Completed | Completed | Pushed |
+| Task 10 - Network Security Assessment | Completed | Completed | Pushed |
 
-| Task | Current Status |
-|---|---|
-| Task 1 - Nmap Network Scanning | Planned |
-| Task 2 - UFW Firewall Configuration | Planned |
-| Task 8 - Wireshark Traffic Analysis | Planned |
-| Task 10 - Network Security Assessment | Planned |
+## Internship Workflow - Remaining Steps
+
+The technical work and GitHub documentation for the four selected Security Analyst tasks are complete.
+
+The remaining internship workflow includes:
+
+- Recording a screen-recorded demo for each completed practical task
+- Beginning each demo with the required title information
+- Posting or linking each demonstration on LinkedIn
+- Tagging Oasis Infobyte
+- Including `#oasisinfobyte`
+- Reviewing demonstrations from at least two other interns
+- Leaving substantive peer-evaluation comments
+- Completing the official internship task submission process
+
+## Repository Status
+
+**Technical Projects: 4 of 4 Completed**
+
+**GitHub Documentation: Completed**
+
+**Technical Assessment Portfolio: Completed**
+
+The repository will remain available as part of my practical cybersecurity portfolio and may be refined further as I continue developing hands-on security analysis skills.
