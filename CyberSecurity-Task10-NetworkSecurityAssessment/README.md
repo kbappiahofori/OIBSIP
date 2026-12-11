@@ -23,7 +23,7 @@ The assessment focused on:
 - Operating-system fingerprinting
 - Network traffic capture and protocol analysis
 - HTTP, DNS, and ARP analysis
-- Authorized web vulnerability assessment
+- Authorized web security assessment
 - Security finding validation
 - Risk assessment
 - Remediation planning
@@ -33,19 +33,22 @@ The assessment focused on:
 | Item | Details |
 |---|---|
 | Assessment Environment | Local Oracle VirtualBox lab |
-| Assessment Network | OIBSIP-Lab |
-| IP Range in Scope | 192.168.56.0/24 |
+| Assessment Network | 192.168.56.0/24 |
+| Virtual Network | OIBSIP-Lab |
+| Target Range in Scope | 192.168.56.20/32 |
 | Assessment Workstation | Kali Linux 2025.3 |
 | Workstation IP | 192.168.56.10 |
 | Primary Assessment Target | Ubuntu Server 26.04.1 LTS |
 | Target IP | 192.168.56.20 |
 | Services in Scope | Network-accessible services on the Ubuntu target and an authorized temporary HTTP service |
 | Testing Date | December 11, 2026 |
-| Testing Window | 09:26 GMT - 10:59 GMT |
+| Primary Testing Window | 09:26 GMT - 10:59 GMT |
+
+The assessment was intentionally limited to the defined target range, `192.168.56.20/32`. Other systems or addresses on the broader OIBSIP-Lab network were outside the active scan target.
 
 All systems assessed during this project were part of my personally controlled virtual lab and were authorized for security testing.
 
-External systems, production systems, destructive testing, denial-of-service testing, and devices outside the OIBSIP-Lab were outside the assessment scope.
+External systems, production systems, destructive testing, denial-of-service testing, and devices outside the defined lab scope were excluded.
 
 ## Tools
 
@@ -55,7 +58,7 @@ Nmap was used for network reconnaissance, service and version detection, and ope
 
 ### Wireshark
 
-Wireshark was used to capture and analyze network traffic, including HTTP, DNS, ARP, TCP, SSH, and ICMP traffic.
+Wireshark was used to capture and analyze authorized network traffic, including HTTP, DNS, ARP, TCP, SSH, and ICMP traffic.
 
 ### Nikto
 
@@ -63,9 +66,9 @@ Nikto was used to assess an authorized temporary HTTP service created on the Ubu
 
 ### UFW
 
-The Ubuntu target's existing UFW configuration formed part of the target's security posture during the assessment.
+The Ubuntu target's existing UFW configuration formed part of the target's security posture.
 
-A temporary firewall rule was added to permit the authorized Kali workstation to access the assessment HTTP service on TCP port 8080. The temporary rule was removed after testing.
+A temporary firewall rule was added when necessary to permit the authorized Kali workstation to access the temporary HTTP assessment service on TCP port 8080. The temporary rule was removed after testing.
 
 ## Assessment Methodology
 
@@ -73,18 +76,19 @@ The assessment followed this process:
 
 1. Defined the assessment scope and authorization.
 2. Verified connectivity between Kali and Ubuntu.
-3. Performed fresh Nmap reconnaissance.
+3. Performed fresh Nmap reconnaissance against the defined Ubuntu target.
 4. Recorded the discovered host, open port, service, and version information.
 5. Attempted operating-system fingerprinting.
 6. Captured more than five minutes of network traffic with Wireshark.
 7. Generated and analyzed authorized ARP, TCP, SSH, ICMP, and HTTP traffic.
 8. Performed a separate authorized DNS capture on Kali's NAT interface.
 9. Created a temporary HTTP service on the Ubuntu target.
-10. Performed an authorized Nikto assessment against the HTTP service.
+10. Performed an authorized Nikto web assessment.
 11. Validated security observations before treating them as findings.
 12. Created a findings register and remediation roadmap.
-13. Removed the temporary HTTP service and firewall exception after testing.
-14. Documented the assessment results and limitations.
+13. Removed temporary assessment services and firewall exceptions after testing.
+14. Performed a later focused Nikto retry to strengthen the web-assessment evidence.
+15. Documented the results, limitations, and remediation recommendations.
 
 # Phase 1 - Network Reconnaissance
 
@@ -96,13 +100,13 @@ sudo nmap -sV -O 192.168.56.20 -oN nmap_results.txt
 
 ## Discovered Hosts
 
-One active host was assessed within the authorized scope:
+One active host was assessed within the defined target range:
 
 | Host | Status | Open Port | Identified Service |
 |---|---|---|---|
 | 192.168.56.20 | Up | 22/tcp | OpenSSH 10.2p1 Ubuntu 2ubuntu3.8 |
 
-No other systems were actively scanned because the Ubuntu target was the defined primary assessment asset within the broader `192.168.56.0/24` authorized lab range.
+The assessment was intentionally limited to `192.168.56.20/32`; no broader subnet discovery scan was performed.
 
 ## Reconnaissance Results
 
@@ -118,7 +122,7 @@ The remaining 999 default TCP ports scanned were reported as:
 filtered
 ```
 
-The reconnaissance results therefore showed a relatively limited network-accessible service surface from the Kali assessment workstation.
+The reconnaissance therefore showed a relatively limited network-accessible service surface from the Kali assessment workstation.
 
 The complete reconnaissance output is stored in:
 
@@ -168,7 +172,7 @@ The capture contained more than 5,000 packets and included traffic such as:
 - SSH
 - HTTP
 
-An overview of the capture is documented in:
+An overview is documented in:
 
 ```text
 screenshots/wireshark-capture.png
@@ -178,7 +182,7 @@ screenshots/wireshark-capture.png
 
 ARP traffic showed Kali resolving the Ubuntu target's IPv4 address.
 
-The capture contained the request:
+The capture contained:
 
 ```text
 Who has 192.168.56.20? Tell 192.168.56.10
@@ -222,9 +226,11 @@ screenshots/http-analysis.png
 
 The HTTP requests and responses were transmitted without TLS encryption and were therefore visible in the packet capture.
 
-The captured HTTP content consisted only of the deliberately created Task 10 test page. No passwords, authentication tokens, personal information, or other sensitive data were transmitted or observed during the capture.
+The captured HTTP content consisted only of the deliberately created Task 10 test page.
 
-Although no sensitive data was present in this controlled test, the visibility of the HTTP communication demonstrates why HTTPS should be used when transmitting information that requires confidentiality or integrity protection.
+No passwords, authentication tokens, personal information, or other sensitive data were transmitted or observed during the capture.
+
+Although no sensitive information was present in this controlled test, the visibility of the HTTP communication demonstrates why HTTPS should be used when transmitting information that requires confidentiality or integrity protection.
 
 ## DNS Analysis
 
@@ -255,7 +261,7 @@ Supporting evidence:
 screenshots/dns-analysis.png
 ```
 
-# Phase 3 - Web Vulnerability Assessment
+# Phase 3 - Web Security Assessment
 
 A temporary Python HTTP service was created on the authorized Ubuntu target at:
 
@@ -263,42 +269,80 @@ A temporary Python HTTP service was created on the authorized Ubuntu target at:
 http://192.168.56.20:8080/
 ```
 
-Nikto was run using:
+## Original Nikto Attempt
 
-```bash
-nikto -h http://192.168.56.20:8080 -output nikto_results.txt
+The initial broad Nikto assessment produced useful observations but ran for approximately 42 minutes without completing.
+
+Rather than presenting that attempt as a completed scan, it was documented as incomplete.
+
+## Focused Nikto Retry
+
+A later focused retry was performed against the same authorized temporary HTTP service.
+
+The scan was configured with a defined maximum duration and completed its run in approximately 94 seconds.
+
+The terminal summary reported:
+
+```text
+3 item(s) reported on remote host
+1 host(s) tested
 ```
 
-The scan was manually stopped after approximately 42 minutes because it had not completed and had already produced relevant observations for the intentionally simple lab service.
+The terminal also reported four errors during the run. These errors are retained as a limitation of the automated scan rather than being ignored.
 
-The saved output is therefore documented as a partial Nikto assessment rather than an exhaustive scan.
+The completed retry is used as the primary web-assessment evidence.
+
+Primary saved output:
+
+```text
+nikto_results_complete.txt
+```
+
+Primary screenshot:
+
+```text
+screenshots/nikto-results-complete.png
+```
 
 ## Nikto Observations
 
-The saved Nikto output identified:
+The completed saved output contained three observations:
+
+### Observation 1 - Missing Anti-Framing Header
+
+Nikto reported:
 
 ```text
 The anti-clickjacking X-Frame-Options header is not present.
 ```
 
-and:
+### Observation 2 - Missing X-Content-Type-Options
+
+Nikto reported:
 
 ```text
 The X-Content-Type-Options header is not set.
 ```
 
-The terminal output also identified the temporary server as:
+### Observation 3 - SimpleHTTP Version Message
+
+Nikto reported:
+
+```text
+SimpleHTTP/0.6 appears to be outdated (current is at least 1.2)
+```
+
+The server header observed during testing was:
 
 ```text
 SimpleHTTP/0.6 Python/3.14.4
 ```
 
-Supporting evidence:
+This third message was not promoted to a validated vulnerability.
 
-```text
-nikto_results.txt
-screenshots/nikto-results.png
-```
+The `SimpleHTTP/0.6` token is part of the server-identification string returned by the temporary Python HTTP service, while the same header separately identified the Python runtime as `3.14.4`.
+
+The scanner observation was therefore retained as an automated-tool observation requiring context rather than being treated as proof that the underlying Python runtime was an obsolete vulnerable version.
 
 # Validated Findings
 
@@ -333,18 +377,21 @@ X-Content-Type-Options: nosniff
 | F-001 | Missing anti-framing response protection | Low | 192.168.56.20:8080 | Implement an appropriate anti-framing policy |
 | F-002 | Missing `X-Content-Type-Options` response header | Low | 192.168.56.20:8080 | Set `X-Content-Type-Options: nosniff` |
 
-No Critical, High, or Medium severity findings were identified within the defined assessment scope.
+Among the observations identified and validated during the completed testing, no Critical, High, or Medium severity findings were identified.
+
+The automated web assessment reported errors, and the assessment had the documented scope and methodological limitations described below. Therefore, this result should not be interpreted as proof that no additional security issues existed.
 
 # Security-Posture Observations
 
-The following observations were relevant to the assessment but were not treated as confirmed vulnerabilities:
+The following observations were relevant but were not treated as confirmed vulnerabilities:
 
 - SSH on TCP port 22 was the only open service identified during the initial Nmap assessment.
 - The other 999 default TCP ports scanned were reported as filtered.
 - Nmap's OS fingerprinting did not produce an exact match.
-- The temporary HTTP service used plaintext HTTP because it was intentionally created for controlled testing.
 - No unencrypted sensitive information was observed in the HTTP capture.
-- A production service carrying information that requires confidentiality or integrity protection should use HTTPS.
+- The temporary HTTP service used plaintext HTTP because it was intentionally created for controlled testing.
+- Nikto's `SimpleHTTP/0.6` version message was retained as a scanner observation requiring context rather than treated as a confirmed vulnerability.
+- A production service carrying information requiring confidentiality or integrity protection should use HTTPS.
 
 # Remediation Roadmap
 
@@ -361,23 +408,27 @@ The assessment was conducted against a deliberately configured virtual lab targe
 
 The HTTP service assessed by Nikto was a temporary Python HTTP server created specifically for authorized testing.
 
-The Nikto scan was manually interrupted after approximately 42 minutes and is therefore documented as a partial assessment.
+The initial broad Nikto attempt did not complete.
+
+A later focused Nikto retry completed its configured run and produced the primary saved evidence, but its terminal summary reported four errors. Those errors limit how conclusively the automated assessment can be interpreted.
 
 Nmap's OS-detection results were limited by non-ideal fingerprinting conditions.
 
 Normal DNS resolution occurred through Kali's NAT interface, requiring a separate authorized DNS capture.
 
+The active Nmap assessment target was deliberately limited to `192.168.56.20/32`; this project did not perform broad discovery scanning across the full `192.168.56.0/24` lab network.
+
 # Cleanup
 
-After testing was completed:
+After testing:
 
-- The temporary Python HTTP server was stopped.
-- The temporary UFW rule permitting Kali access to TCP port 8080 was removed.
-- The Ubuntu target was returned to its pre-assessment firewall posture.
+- The temporary Python HTTP service was stopped.
+- Temporary UFW access permitting Kali to TCP port 8080 was removed.
+- The Ubuntu target was returned to its intended firewall posture after assessment activity.
 
 # Detailed Technical Report
 
-The full assessment methodology, evidence analysis, findings, limitations, remediation recommendations, and executive summary are documented in:
+The full methodology, evidence analysis, findings, limitations, and remediation recommendations are documented in:
 
 ```text
 network_security_assessment.md
@@ -391,6 +442,7 @@ CyberSecurity-Task10-NetworkSecurityAssessment/
 ├── network_security_assessment.md
 ├── nmap_results.txt
 ├── nikto_results.txt
+├── nikto_results_complete.txt
 ├── wireshark_capture.pcap
 ├── task10_dns_capture.pcapng
 └── screenshots/
@@ -399,8 +451,11 @@ CyberSecurity-Task10-NetworkSecurityAssessment/
     ├── arp-analysis.png
     ├── http-analysis.png
     ├── dns-analysis.png
-    └── nikto-results.png
+    ├── nikto-results.png
+    └── nikto-results-complete.png
 ```
+
+The original Nikto evidence is retained for transparency, while `nikto_results_complete.txt` and `nikto-results-complete.png` are the primary evidence for the completed focused retry.
 
 # Key Takeaways
 
@@ -410,9 +465,9 @@ The Nmap phase reinforced the importance of distinguishing confirmed service inf
 
 Wireshark demonstrated how network behavior can be examined across multiple protocols and interfaces, while the DNS capture reinforced the importance of selecting the correct capture interface.
 
-The Nikto phase reinforced another important lesson: automated scanner output requires analyst judgment. Security observations should be validated, assessed in context, and documented without exaggerating their severity.
+The Nikto phase reinforced another important lesson: automated scanner output requires analyst judgment. A scanner message is not automatically a validated vulnerability, and scanner errors or incomplete attempts should be documented rather than hidden.
 
-Overall, the assessment strengthened my understanding of how reconnaissance, traffic analysis, vulnerability assessment, evidence validation, risk communication, and remediation planning fit together in a practical security-assessment workflow.
+Overall, the assessment strengthened my understanding of how reconnaissance, traffic analysis, web assessment, evidence validation, risk communication, and remediation planning fit together in a practical security-assessment workflow.
 
 # Status
 
