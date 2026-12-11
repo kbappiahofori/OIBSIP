@@ -11,7 +11,7 @@ This repository documents my hands-on cybersecurity work completed as part of th
 | Task | Project | Focus | Status |
 |---|---|---|---|
 | Task 1 | Basic Network Scanning with Nmap | Network reconnaissance, service discovery, and SSH validation | Completed |
-| Task 2 | Basic Firewall Configuration with UFW | Host-based firewall configuration, testing, and automation | Completed |
+| Task 2 | Basic Firewall Configuration with UFW | Host-based firewall configuration, testing, automation, and external validation | Completed |
 | Task 8 | Capture Network Traffic with Wireshark | HTTP, DNS, TCP, plaintext traffic, and handshake analysis | Completed |
 | Task 10 | Full Network Security Assessment | Reconnaissance, traffic analysis, web assessment, findings, and remediation | Completed |
 
@@ -37,15 +37,18 @@ Task 1 used Nmap within an authorized VirtualBox lab to identify accessible port
 
 **Folder:** `CyberSecurity-Task2-UFWFirewall/`
 
-Task 2 focused on configuring and testing a host-based firewall on Ubuntu Server. SSH access was restricted to the authorized Kali workstation, selected inbound ports were denied, and the resulting network behavior was verified externally using Nmap.
+Task 2 focused on configuring and testing a host-based firewall on Ubuntu Server.
 
-A reusable Bash script was also created to reproduce the firewall configuration.
+SSH access was restricted to the authorized Kali workstation, selected inbound ports were denied, and the resulting network behavior was independently verified from Kali using Nmap and SSH.
+
+A reusable Bash script was created to reproduce the firewall configuration. The script was syntax-checked, executed successfully on the Ubuntu target, and independently verified from Kali to confirm that it reproduced the intended firewall policy while preserving authorized SSH access.
 
 **Key tools and technologies:**
 
 - UFW
 - Nmap
 - Bash
+- OpenSSH
 - Kali Linux
 - Ubuntu Server
 
@@ -57,7 +60,9 @@ A reusable Bash script was also created to reproduce the firewall configuration.
 
 Task 8 focused on capturing and analyzing authorized network traffic using Wireshark.
 
-The project examined HTTP, DNS, and TCP communication, documented a complete TCP three-way handshake, and demonstrated how deliberately generated plaintext HTTP content can be observed in a packet capture.
+The project examined HTTP, DNS, and TCP communication, documented a complete TCP three-way handshake, and demonstrated how deliberately generated plaintext HTTP content can be observed within a packet capture.
+
+A separate authorized DNS capture was used because Kali's normal DNS resolution traffic followed its NAT interface rather than the isolated OIBSIP-Lab interface.
 
 **Key tools and technologies:**
 
@@ -84,12 +89,15 @@ The assessment included:
 - Operating-system fingerprinting
 - Wireshark traffic analysis
 - HTTP, DNS, and ARP analysis
-- Nikto web assessment
+- Nikto web security assessment
+- Security finding validation
 - A findings register
 - Risk assessment
 - A remediation roadmap
 - An executive summary
 - A detailed technical assessment report
+
+The web-assessment phase also demonstrated the importance of interpreting automated scanner output in context. Validated security findings were distinguished from scanner observations that required additional analysis.
 
 **Detailed report:** `CyberSecurity-Task10-NetworkSecurityAssessment/network_security_assessment.md`
 
@@ -159,7 +167,7 @@ The completed projects demonstrate practical experience in:
 - Secure remote administration
 - Host-based firewall configuration
 - Firewall rule verification
-- Bash scripting
+- Bash scripting and runtime validation
 - Packet capture
 - Network protocol analysis
 - HTTP traffic analysis
@@ -168,6 +176,7 @@ The completed projects demonstrate practical experience in:
 - TCP traffic analysis
 - TCP three-way-handshake analysis
 - Web security assessment
+- Automated scanner-result interpretation
 - Security finding validation
 - Risk classification
 - Security assessment scoping
@@ -193,6 +202,12 @@ OIBSIP/
 │   ├── ufw_configuration.sh
 │   ├── ufw_port_test.txt
 │   └── screenshots/
+│       ├── firewall-status-before.png
+│       ├── firewall-rules-added.png
+│       ├── firewall-rules.png
+│       ├── blocked-traffic-test.png
+│       ├── script-execution.png
+│       └── post-script-verification.png
 │
 ├── CyberSecurity-Task8-WiresharkTrafficAnalysis/
 │   ├── README.md
@@ -206,9 +221,17 @@ OIBSIP/
     ├── network_security_assessment.md
     ├── nmap_results.txt
     ├── nikto_results.txt
+    ├── nikto_results_complete.txt
     ├── wireshark_capture.pcap
     ├── task10_dns_capture.pcapng
     └── screenshots/
+        ├── nmap-reconnaissance.png
+        ├── wireshark-capture.png
+        ├── arp-analysis.png
+        ├── http-analysis.png
+        ├── dns-analysis.png
+        ├── nikto-results.png
+        └── nikto-results-complete.png
 ```
 
 ## Project Highlights
@@ -217,13 +240,15 @@ OIBSIP/
 
 The Nmap projects demonstrated the difference between basic port discovery, service and version detection, and operating-system fingerprinting.
 
-The work also reinforced the importance of accurately reporting tool limitations instead of presenting uncertain results as confirmed findings.
+The work also reinforced the importance of accurately reporting tool limitations rather than presenting uncertain results as confirmed findings.
 
-### Firewall Configuration
+### Firewall Configuration and Validation
 
 The UFW project demonstrated how host-based firewall controls can reduce network exposure while preserving legitimate administrative access.
 
 Firewall behavior was verified from a separate system rather than relying only on the local firewall configuration.
+
+The automation script was also executed and externally validated, demonstrating the difference between checking a script for syntax and confirming that the script can actually reproduce the intended security configuration.
 
 ### Packet Analysis
 
@@ -242,7 +267,9 @@ The analysis included:
 
 The final network security assessment combined reconnaissance, traffic analysis, web assessment, finding validation, risk classification, and remediation planning.
 
-The assessment also reinforced an important security-analysis principle:
+The assessment distinguished validated findings from automated scanner observations that required contextual interpretation.
+
+The project reinforced an important security-analysis principle:
 
 > Automated security-tool output should be evaluated in context before being treated as a confirmed vulnerability.
 
@@ -254,14 +281,15 @@ The work in this repository follows several principles:
 2. Perform security testing only against systems and networks under my control.
 3. Preserve actual outputs, packet captures, scripts, and screenshots as supporting evidence.
 4. Distinguish tool observations from validated security findings.
-5. Document uncertainty and testing limitations.
+5. Document uncertainty, scanner errors, and testing limitations.
 6. Avoid claiming vulnerabilities without supporting evidence.
-7. Connect technical findings to practical remediation recommendations.
-8. Return temporary lab configurations to their intended baseline after testing.
+7. Validate security controls externally where practical.
+8. Connect technical findings to practical remediation recommendations.
+9. Return temporary lab configurations to their intended baseline after testing.
 
 ## Ethical Use
 
-All scanning, packet capture, firewall testing, remote access, and vulnerability assessment documented in this repository was performed only within systems and networks that I owned and controlled.
+All scanning, packet capture, firewall testing, remote access, and web security assessment documented in this repository was performed only within systems and networks that I owned and controlled.
 
 The techniques and tools documented here were used for educational and defensive cybersecurity purposes.
 
