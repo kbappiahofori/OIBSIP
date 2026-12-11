@@ -255,7 +255,7 @@ The OS-detection scan was also useful because it showed that security tools do n
 
 Finally, successfully connecting to the SSH service demonstrated that the service identified during reconnaissance was genuinely reachable from another system on the lab network.
 
-These observations provide a useful baseline for Task 2, where I will examine how host-based firewall rules can control network access.
+These observations provide a useful baseline for Task 2, where I examined how host-based firewall rules can control network access.
 
 ## Evidence Files
 
