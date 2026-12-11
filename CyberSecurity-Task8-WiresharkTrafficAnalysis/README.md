@@ -54,6 +54,8 @@ Wireshark was already installed on the Kali Linux virtual machine used for this 
 
 The existing installation was verified by successfully launching Wireshark and confirming that the required Kali network interfaces were available for packet capture.
 
+No elevated privileges, password entry, or additional permission changes were required to capture traffic on the interfaces used during this task.
+
 Packet capture was performed only on interfaces belonging to my own Kali virtual machine and within network environments that I controlled.
 
 ## Methodology
@@ -270,15 +272,15 @@ Ubuntu acknowledged the connection request and responded with its own SYN.
 [ACK]
 ```
 
-Kali acknowledged Ubuntu's response, completing the TCP connection establishment process.
+Kali acknowledged Ubuntu's response, completing the TCP connection-establishment process.
 
-Immediately after the handshake, the capture showed the HTTP request:
+Immediately after the handshake, the capture showed:
 
 ```text
 GET /test.txt HTTP/1.1
 ```
 
-This provided a clear example of TCP connection establishment followed by application-layer communication.
+This provided a clear example of transport-layer connection establishment followed by application-layer communication.
 
 The complete handshake is documented in:
 
@@ -354,7 +356,7 @@ SYN → SYN-ACK → ACK
 
 ### Observation 1 - Plaintext HTTP Content
 
-**Finding:**  
+**Observation:**  
 Wireshark was able to display the intentionally generated HTTP response content directly from the packet capture.
 
 **Security significance:**  
@@ -365,7 +367,7 @@ Use HTTPS rather than plaintext HTTP when transmitting information that requires
 
 ### Observation 2 - Network Metadata
 
-**Finding:**  
+**Observation:**  
 The packet captures exposed information about communicating hosts, protocols, ports, connection establishment, and traffic flow.
 
 **Security significance:**  
@@ -376,7 +378,7 @@ Network monitoring and packet analysis should be performed only within authorize
 
 ### Observation 3 - TCP Connection Establishment
 
-**Finding:**  
+**Observation:**  
 The successful TCP connection to the Ubuntu HTTP service clearly showed the SYN, SYN-ACK, and ACK sequence before the HTTP request was transmitted.
 
 **Security significance:**  
